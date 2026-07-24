@@ -1,0 +1,6 @@
+import type{CostEntry,CostReport}from"./types.js";
+const P:Record<string,{in:number;out:number}>={{"gpt-4o"}:{in:.0025,out:.01},{"gpt-4o-mini"}:{in:.00015,out:.0006},{"claude-sonnet-5"}:{in:.003,out:.015}};
+export class CostTracker{private entries:CostEntry[]=[];
+ record(agentId:string,model:string,inputTokens:number,outputTokens:number,sessionId:string="default"):CostEntry{const pr=P[model]??{in:.001,out:.004};const cost=(inputTokens/1000)*pr.in+(outputTokens/1000)*pr.out;const e:CostEntry={agentId,model,inputTokens,outputTokens,cost:Math.round(cost*1e6)/1e6,sessionId};this.entries.push(e);return e;}
+ report():CostReport{const ba:Record<string,number>={};const bm:Record<string,number>={};const bs:Record<string,number>={};let total=0;for(const e of this.entries){ba[e.agentId]=(ba[e.agentId]??0)+e.cost;bm[e.model]=(bm[e.model]??0)+e.cost;bs[e.sessionId]=(bs[e.sessionId]??0)+e.cost;total+=e.cost;}return{totalCost:Math.round(total*1e6)/1e6,byAgent:ba,byModel:bm,bySession:bs};}
+ count():number{return this.entries.length;}clear():void{this.entries=[];}}

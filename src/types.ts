@@ -1,0 +1,2 @@
+export interface CostEntry{agentId:string;model:string;inputTokens:number;outputTokens:number;cost:number;sessionId:string;}
+export interface CostReport{totalCost:number;byAgent:Record<string,number>;byModel:Record<string,number>;bySession:Record<string,number>;}
